@@ -28,17 +28,13 @@
     return self;
 }
 
-- (BOOL)isAWDLEnabled { 
-    return self.monitor.awdlEnabled;
-}
-
 - (void)setAWDLEnabled:(BOOL)enable { 
     self.monitor.awdlEnabled = enable;
 }
 
 - (void)checkinWithReply:(void (^)(BOOL))reply {
     os_log(LOG, "checkin received");
-    reply(YES);
+    reply(self.monitor != nil);
 }
 
 - (void)scheduleExit {
@@ -74,9 +70,13 @@ int main(int argc, const char * argv[]) {
     @autoreleasepool {
         os_log(LOG, "AWDLControlHelper starting up");
 
-        AWDLService *service = [AWDLService new];
-        NSXPCListener *listener = [[NSXPCListener alloc] initWithMachServiceName:@"com.jh.xpc.AWDLControl.Helper"];
-        [listener setConnectionCodeSigningRequirement:@"anchor apple generic and identifier \"com.jh.AWDLControl\" and certificate leaf[subject.OU] = H2Q5P3YR67"];
+        // NSXPCListener holds its delegate weakly. Retain both for the lifetime of dispatch_main.
+        static AWDLService *service;
+        static NSXPCListener *listener;
+        service = [AWDLService new];
+        if (!service.monitor) return EXIT_FAILURE;
+        listener = [[NSXPCListener alloc] initWithMachServiceName:AWDLServiceName];
+        [listener setConnectionCodeSigningRequirement:AWDLPeerRequirement(AWDLAppID)];
         listener.delegate = service;
 
         [listener activate];

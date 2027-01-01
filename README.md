@@ -1,44 +1,14 @@
-#  AWDL Control
+# AWDL Control Custom
 
-Apple Wireless Direct Link (AWDL) is a technology built in to macOS and iOS that supports AirDrop and Continuity features.
+This personal fork of [AWDL Control 1.0.6 by James Howard](https://github.com/james-howard/AWDLControl) adds **Custom App Mode** for Nightjar and other apps. See [setup, signing, testing and recovery](SETUP.md) before building. The upstream release does not include these changes.
 
-AWDL can cause network lag spikes when playing online multiplayer games or when game streaming over WiFi. These spikes can be caused by background activity on your Mac, or they can even be caused by other nearby Apple devices!
+Nightjar defaults to **Whenever Running**, including when minimized. Select **Manage Apps** in the menu bar to add or remove apps and choose **Whenever Running** or **Foreground Only** for each. Rules match bundle identifiers. AWDL returns when the last match ends. Custom mode applies over any network. Game Mode retains the Wi-Fi check. Manual AWDL On and Off remain available.
 
-AWDL Control is a Mac app that automatically disables AWDL when the active application is a game, and then automatically brings it back up when you quit the game or switch back to your desktop. This preserves the useful Apple ecosystem functionality that AWDL provides, while preventing network lag spikes in game when you don't need AirDrop or related features.
+App selection stays in the user process. The bundled helper retains the original route monitor, and both XPC peers require the expected identifier and the same Apple signing team. The fork uses separate service identifiers. The upstream Sparkle updater is disconnected. The vendored files remain in Git history and are excluded from the built app.
 
-## System Requirements
+## Requirements and installation
 
-macOS 13.0 or higher.
-
-## Downloads
-
-[Download Latest Release](https://github.com/james-howard/AWDLControl/releases/latest/download/AWDLControl.zip)
-
-## Installation
-
-1. Drag AWDLControl.app to your Mac's Applications folder.
-2. Launch AWDLControl.app and click on the "Register Helper" button to install.
-    * macOS will prompt you for Admin authorization to install the helper.
-3. (Optional) Configure AWDL Control to start at login time so it will always be running.
-
-## How to Use
-
-Once AWDL Control is installed and its helper is registered, it lives in your Mac menu bar.
-
-AWDL Control has 3 modes:
-
-* Game Mode
-    - AWDL will be disabled when on WiFi and you are actively playing a game.
-* AWDL On
-    - Allow AWDL connections. This is the stock / out of the box Mac setting.
-* AWDL Off
-    - Suppress AWDL connections at all times. Useful if the app you're using is network latency sensitive, but isn't identifiable as a game.
-
-## Uninstallation
-
-1. If AWDL Control is running, click the AWDL Control menu bar icon and select "Quit".
-2. Drag AWDLControl.app from Applications to the Trash.
-3. There is no step 3. Yes, everything is totally gone including the helper!
+macOS 13 or later and an Apple signing identity. Follow [SETUP.md](SETUP.md). Use the source from this branch for local builds.
 
 ## Pro Tips
 
@@ -55,33 +25,9 @@ click the AWDL Control menu bar item and you will see the normally hidden
 mode it is in. To bring it back to the menu bar, double click the AWDL Control app
 from the Finder.
 
-## Feedback
+## Attribution
 
-Please report bugs here on GitHub.
-
-Please send fan mail to jameshoward@mac.com
-
-## Contributing
-
-If you have an idea for a feature or a bug fix, please start with a
-[GitHub issue](https://github.com/james-howard/AWDLControl/issues)
-clearly describing the problem you're having or the improvement you'd
-like to make. Please write this yourself, don't prompt an AI to write it
-for you, that way your intent will be more clearly and concisely
-expressed.
-
-Once you've filed an issue, and it's been acknowledged as something I'd
-like to address in this project, if you have an implementation you'd
-like to contribute you can request collaborator status and you can then
-open a Pull Request.
-
-My goal with this project is to keep it small and limited in scope. This
-is by design in order to ensure that the code remains secure and the
-application is easy to use and understand by everyone.
-
-If you have a use case that's outside the scope I'm trying to address
-here, you're welcome to use your own fork of the project with your
-personal changes.
+Copyright © 2026 James Howard. See [LICENSE.txt](LICENSE.txt) for the MIT license. The following notes describe the original implementation.
 
 ## Technical Notes
 
@@ -111,21 +57,3 @@ AWDL Control uses approximately the same mechanism as macOS does to determine wh
 
 * `LSApplicationCategoryType = "public.app-category.games"`
 * `LSSupportsGameMode = true`
-
-## Dear Apple
-
-I have an open feedback with you about the issue this app addresses.
-
-* FB22389467 - AWDL Channel Hopping can cause latency spikes
-* FB13512447 - WiFi background scans cause latency spikes
-
-Expanding macOS's Game Mode to limit any activity on the WiFi interface that can cause latency spikes would be a significant enhancement and would improve the viability of multiplayer gaming and game streaming on the Mac. AWDL is one culprit, but CoreLocation is also another major offender when doing WiFi scans for location in the background (e.g. for Calendar appointments with locations), as are WiFi scans for AP roaming. Game Mode already has a feature to reduce Gamepad latency over the Bluetooth radio, so it fits in well to consider what you can do to limit WiFi interruptions in games.
-
-Nothing would make me happier than to see Apple address this issue in macOS itself.
-
-## Alternatives to AWDL Control
-
-Look, I get it, nobody wants to install yet another utility, especially with a privileged helper, just to manage a shortcoming of macOS. Here are a couple of other ideas.
-
-* Run an Ethernet cable to your Mac. You're going to read this and not do it because complaining about lag is easier than physically moving your computer or drilling holes in your walls, but if you're serious about competitive games, you need Ethernet.
-* Set your 5GHz WiFi channel at your router to 149 (in the US) or 44 (in the EU). I'm not sure about other regions. This can reduce lag due to wireless channel hopping performed by AWDL. 
